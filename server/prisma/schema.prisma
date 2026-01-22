@@ -1,0 +1,77 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  DOCTOR
+}
+
+//Το μοντέλο του Χρήστη (Κοινό για Γιατρούς και Ασθενείς)
+model User {
+  id       String @id @default(uuid())
+  email    String @unique
+  password String // Θα αποθηκευτεί κρυπτογραφημένο (hashed)
+  name     String
+  role     Role   @default(PATIENT)
+
+  //Πεδία αποκλειστικά για Γιατρούς (Optional - μπορεί να είναι null αν είναι ασθενής)
+  specialty String?
+  price     Float?
+
+  // Σχέσεις (Relations)
+  appointmentsAsDoctor  Appointment[] @relation("DoctorAppointments")
+  appointmentsAsPatient Appointment[] @relation("PatientAppointments")
+
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  availabilities Availability[]
+}
+
+//Το μοντέλο για την διαθεσιμότητα
+model Availability {
+  id        String @id @default(uuid())
+  dayOfWeek Int
+  startTime String
+  endTime   String
+
+  doctorId String
+  doctor   User   @relation(fields: [doctorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+//Το μοντέλο των Ραντεβού
+model Appointment {
+  id String @id @default(uuid())
+
+  date DateTime
+
+  status AppointmentStatus @default(SCHEDULED)
+
+  //Σύνδεση με τον Ασθενή
+  patientId String
+  patient   User   @relation("PatientAppointments", fields: [patientId], references: [id])
+
+  //Σύνδεση με τον Γιατρό
+  doctorId String
+  doctor   User   @relation("DoctorAppointments", fields: [doctorId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Καταστάσεις ραντεβού
+enum AppointmentStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+}

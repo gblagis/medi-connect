@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "es2016",          /* Ποια έκδοση JS θα παράγει */
+    "module": "commonjs",        /* Standard module system για Node.js */
+    "outDir": "./dist",          /* Πού θα μπαίνουν τα compiled αρχεία */
+    "rootDir": "./src",          /* Πού βρίσκεται ο κώδικάς μας */
+    "strict": true,              /* Strict Type-Checking (μας σώζει από πολλά bugs) */
+    "esModuleInterop": true,     /* Καλύτερη συμβατότητα με modules */
+    "skipLibCheck": true         /* Επιτάχυνση του compilation */
+  },
+  "include": ["src/**/*"],        /* Σημαντικό: Λέμε να κοιτάει ΜΟΝΟ μέσα στο src */
+  "exclude": ["node_modules", "dist"] /* Να αγνοεί αυτούς τους φακέλους */
+}
+
